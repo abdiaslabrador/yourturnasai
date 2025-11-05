@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión de Números con Vistas</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      margin: 0px;
+      padding: 10px;
+    }
+    
+    section {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      margin: 0 0 10px 0;
+    }
+ 
+
+    input[type="number"] {
+      padding: 5px;
+      width: 120px;
+    }
+
+    button {
+      padding: 6px 12px;
+      margin-left: 8px;
+      cursor: pointer;
+    }
+
+    .llamar-btn {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+    }
+
+    .llamar-btn:hover {
+      background-color: #0056b3;
+    }
+
+    .borrar-btn {
+      background-color: #dc3545;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      margin-top: 10px;
+    }
+
+    .borrar-btn:hover {
+      background-color: #b02a37;
+    }
+
+    ul {
+      list-style: none;
+      padding-left: 0;
+      font-weight: bold;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    .listas-container {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .sublista {
+      flex: 1;
+      min-width: 250px;
+      padding: 20px;
+    }
+
+    h3 {
+      margin-top: 10px;
+    }
+
+    .paciencia {
+      font-size: 80px;
+      color: orange;
+    }
+
+    .listos {
+      font-size: 80px;
+      color: green;
+    }
+
+    .pantalla {
+      height: 98vh;
+    }
+  </style>
+</head>
+<body>
+<section class=".p-section listas-container pantalla">
+    <div class="sublista paciencia">
+      <h3>EN PROCESO</h3>
+      <ul id="primeros5"></ul>
+    </div>
+
+    <div class="sublista listos">
+      <h3>ORDENES LISTAS</h3>
+      <ul id="ultimos5"></ul>
+    </div>
+  </section>
+
+  <section>
+    <form id="numeroForm">
+      <label for="numero">Ingresa un número:</label>
+      <input type="number" id="numero" name="numero" required>
+      <button type="submit">Agregar número</button>
+    </form>
+  </section>
+
+  <section class="listas-container">
+    <div class="sublista">
+      <h2>Lista de Números Pendientes</h2>
+      <ul id="listaNumeros"></ul>
+    </div>
+
+    <div class="sublista">
+      <h2>Lista de Llamados</h2>
+      <ul id="listaLlamados"></ul>
+      <button id="borrarLlamadosBtn" class="borrar-btn">Borrar lista de llamados</button>
+    </div>
+  </section>
+
+  <script>
+    const formulario = document.getElementById('numeroForm');
+    const listaNumeros = document.getElementById('listaNumeros');
+    const listaLlamados = document.getElementById('listaLlamados');
+    const primeros5 = document.getElementById('primeros5');
+    const ultimos5 = document.getElementById('ultimos5');
+    const borrarLlamadosBtn = document.getElementById('borrarLlamadosBtn');
+
+    let numerosPendientes = [];
+    let numerosLlamados = []; // lista visible (borrable)
+    let numerosLlamadosOriginal = []; // lista completa y permanente
+
+    formulario.addEventListener('submit', function(event) {
+      event.preventDefault();
+      const numeroInput = document.getElementById('numero');
+      const numero = numeroInput.value.trim();
+
+      if (numero !== "") {
+        numerosPendientes.push(numero);
+        actualizarListas();
+        numeroInput.value = "";
+        numeroInput.focus();
+      }
+    });
+
+    function actualizarListas() {
+      listaNumeros.innerHTML = "";
+      listaLlamados.innerHTML = "";
+
+      // Renderizar lista de pendientes
+      numerosPendientes.forEach((num, index) => {
+        const li = document.createElement('li');
+        li.textContent = num + " ";
+
+        const btnLlamar = document.createElement('button');
+        btnLlamar.textContent = "Llamar";
+        btnLlamar.classList.add('llamar-btn');
+
+        btnLlamar.addEventListener('click', function() {
+          llamarNumero(index);
+        });
+
+        li.appendChild(btnLlamar);
+        listaNumeros.appendChild(li);
+      });
+
+      // Renderizar lista de llamados (solo la visible)
+      numerosLlamados.forEach(num => {
+        const li = document.createElement('li');
+        li.textContent = num;
+        listaLlamados.appendChild(li);
+      });
+
+      actualizarSubListas();
+    }
+
+    function llamarNumero(index) {
+      const numeroLlamado = numerosPendientes.splice(index, 1)[0];
+      // Se agrega a ambas listas (visible y permanente)
+      numerosLlamados.push(numeroLlamado);
+      numerosLlamadosOriginal.push(numeroLlamado);
+      actualizarListas();
+    }
+
+    function actualizarSubListas() {
+      // Primeros 5 pendientes
+      primeros5.innerHTML = "";
+      numerosPendientes.slice(0, 5).forEach(num => {
+        const li = document.createElement('li');
+        li.textContent = num;
+        primeros5.appendChild(li);
+      });
+
+      // Últimos 5 llamados (de la lista original permanente)
+      ultimos5.innerHTML = "";
+      numerosLlamadosOriginal.slice(-5).forEach(num => {
+        const li = document.createElement('li');
+        li.textContent = num;
+        ultimos5.appendChild(li);
+      });
+    }
+
+    // 🔹 Nueva función: borrar solo la lista visible de llamados
+    borrarLlamadosBtn.addEventListener('click', function() {
+      if (confirm("¿Seguro que deseas borrar la lista de llamados (sin afectar el historial)?")) {
+        numerosLlamados = []; // solo limpia la lista visible
+        actualizarListas();
+      }
+    });
+  </script>
+</body>
+</html>
